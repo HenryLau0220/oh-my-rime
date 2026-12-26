@@ -50,6 +50,7 @@ patch:
     - reverse_lookup_translator@radical_reverse_lookup
     - reverse_lookup_translator@wubi98_mint
     - reverse_lookup_translator@stroke
+    - lua_translator@*model_status                       # 输入 /mx 检查语言模型状态
     - lua_translator@*force_gc                           # 暴力GC，尝试解决小狼毫长期使用的卡顿
   # 拆字辅助滤镜
   chaifen_cc:
