@@ -119,10 +119,11 @@ function M.init(env)
 
             -- 按照键生成完整的拼写
             local preedit_no_spaces = preedit:gsub(" ", "")
-            env.pin_cands[preedit_no_spaces] = {}
-            for text in texts:gmatch("[^" .. delimiter .. "]+") do
-                table.insert(env.pin_cands[preedit_no_spaces], text)
+            local pinned_texts = {}
+            for text in texts:gmatch("[^%z]+") do
+                table.insert(pinned_texts, text)
             end
+            env.pin_cands[preedit_no_spaces] = pinned_texts
 
             -- 额外处理包含空格的 preedit，增加最后一个拼音的首字母和 zh, ch, sh 的简码
             if preedit:find(" ") then
@@ -134,16 +135,14 @@ function M.init(env)
                 if last_part:match("^[zcs]h") then
                     p2 = preceding_part:gsub(" ", "") .. last_part:sub(1, 2)
                 end
+                -- 只生成没有明确定义的简码，并维护独立列表，避免改动全码或其他简码。
                 for _, p in ipairs({ p1, p2 }) do
-                    -- 只在没有明确定义此简码时才生成，已有的追加，没有的直接赋值
                     if p ~= "" and not set[p] then
-                        if env.pin_cands[p] ~= nil then
-                            for text in texts:gmatch("[^" .. delimiter .. "]+") do
-                                table.insert(env.pin_cands[p], text)
-                            end
-                        else
-                            env.pin_cands[p] = env.pin_cands[preedit_no_spaces]
+                        local abbreviation_texts = env.pin_cands[p] or {}
+                        for _, text in ipairs(pinned_texts) do
+                            table.insert(abbreviation_texts, text)
                         end
+                        env.pin_cands[p] = abbreviation_texts
                     end
                 end
             end

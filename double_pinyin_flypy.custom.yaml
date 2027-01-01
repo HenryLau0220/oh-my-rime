@@ -22,7 +22,7 @@ patch:
     enable_completion: false
     enable_sentence: false
     initial_quality: 10 # 大于其他的翻译器
-  # 关闭简易计算器
+  # 关闭计算器的表达式识别，并在下方的翻译器列表中省略计算器。
   "recognizer/patterns/expression": ""
   "engine/filters":
     - lua_filter@*corrector_filter              # 错音错字提示
@@ -43,7 +43,6 @@ patch:
     - lua_translator@*shijian                            # 时间、日期、星期、月份、问候、节气、节日，N模式
     - lua_translator@*number_translator                  # 金额大小写
     - lua_translator@*chineseLunarCalendar_translator    # 农历
-    - lua_translator@*mint_calculator_translator         # 计算器（lua 动态表达式）
     - table_translator@custom_phrase                     # 自定义短语 custom_phrase_double.txt
     - table_translator@melt_eng                          # 英文输入（作为子翻译器，优先级需要比原生的低）
     - table_translator@cn_en                             # 中英混合词汇
@@ -62,8 +61,9 @@ patch:
       - "xform/\t/ /"
     tags:                  # 设置其作用范围
       - abc
-      - storkfly
-      - reverse_lookup
+      - stroke             # Ui 笔画反查
+      - radical_lookup     # Uu 拆字反查
+      - wubi98_mint        # Uw 五笔反查
     tips: char             #  单字加滤镜: char; 全部: all
   pin_cand_filter:
     # 格式：编码<Tab>字词1<Space>字词2……
